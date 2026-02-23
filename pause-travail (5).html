@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pause ☕</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pause ☕">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4f8ef7">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%234f8ef7'/%3E%3Ctext x='60' y='75' font-size='58' text-anchor='middle'%3E%E2%8F%B1%3C/text%3E%3C/svg%3E">
+
+<style>
+:root {
+  --bg1: #e8f0ff;
+  --bg2: #f0e8ff;
+  --card: #ffffff;
+  --blue: #2563eb;
+  --purple: #7c3aed;
+  --orange: #f97316;
+  --red: #ef4444;
+  --green: #10b981;
+  --text: #1e1b4b;
+  --muted: #6b7280;
+  --border: #c7d2fe;
+  --shadow: rgba(37,99,235,0.15);
+}
+
+body.dark {
+  --bg1: #0f172a;
+  --bg2: #1a0a2e;
+  --card: #1e2a4a;
+  --text: #f1f5ff;
+  --muted: #94a3b8;
+  --border: #2d3a6a;
+  --shadow: rgba(0,0,0,0.4);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem 1rem 2rem;
+  transition: background .4s, color .3s;
+}
+
+
+
+/* PROFILE BAR */
+.profile-bar {
+  display: flex; align-items: center; gap: .5rem;
+  background: rgba(255,255,255,.85);
+  border-radius: 14px; padding: .75rem 1.2rem;
+  margin-bottom: 1rem; width: 100%; max-width: 420px;
+  box-shadow: 0 3px 14px rgba(37,99,235,.1);
+  border: 1.5px solid rgba(255,255,255,.95);
+  backdrop-filter: blur(8px);
+}
+body.dark .profile-bar {
+  background: rgba(30,42,74,.9);
+  border-color: rgba(100,130,255,.2);
+}
+.profile-greeting {
+  font-size: 1.05rem; font-weight: 700; color: var(--text);
+  white-space: nowrap;
+}
+.profile-name-display {
+  font-size: 1.05rem; font-weight: 800;
+  color: var(--blue); cursor: pointer;
+  white-space: nowrap;
+}
+.profile-edit-btn {
+  font-size: .9rem; cursor: pointer; opacity: .5;
+  transition: opacity .2s; margin-left: .1rem;
+  background: none; border: none; padding: 0;
+}
+.profile-edit-btn:hover { opacity: 1; }
+.profile-name-input {
+  font-size: 1.05rem; font-weight: 800; color: var(--blue);
+  background: transparent; border: none;
+  border-bottom: 2px solid var(--blue);
+  outline: none; font-family: inherit;
+  max-width: 140px; min-width: 60px;
+  padding: 0 .1rem;
+}
+
+/* SPLASH */
+#splash {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1rem;
+}
+#splash.gone { display: none; }
+.splash-emoji { font-size: 5rem; animation: bounce 0.8s ease infinite alternate; }
+@keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-14px)} }
+.splash-name {
+  font-size: 2.8rem; font-weight: 900; color: #fff;
+  letter-spacing: .05em; text-shadow: 0 2px 12px rgba(0,0,0,.3);
+}
+.splash-sub { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.splash-bar { width: 140px; height: 4px; background: rgba(255,255,255,.25); border-radius: 4px; overflow: hidden; margin-top: .5rem; }
+.splash-fill { height: 100%; background: #fff; border-radius: 4px; animation: fill 1.4s ease forwards; }
+@keyframes fill { from{width:0} to{width:100%} }
+
+/* TOPBAR */
+.topbar {
+  display: flex; gap: .4rem; margin-bottom: 1rem;
+  align-items: center; flex-wrap: wrap; justify-content: center;
+}
+.btn {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: .78rem; font-weight: 600;
+  padding: .42rem .9rem;
+  cursor: pointer;
+  transition: all .18s;
+}
+.btn:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-1px); }
+.btn.active {
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 3px 10px var(--shadow);
+}
+.sep { width: 1px; background: var(--border); margin: 0 .2rem; align-self: stretch; }
+
+/* HEADER */
+.header-area { text-align: center; margin-bottom: 1.4rem; }
+
+.header-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  color: #fff;
+  font-size: .62rem; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  padding: .3rem 1rem; border-radius: 20px;
+  margin-bottom: .8rem;
+  box-shadow: 0 2px 10px var(--shadow);
+}
+
+h1 {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: .4rem;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 500;
+}
+
+/* CARD */
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 1.6rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 8px 32px var(--shadow), 0 1px 0 rgba(255,255,255,.8) inset;
+  border: 1.5px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.card-stripe {
+  position: absolute; top:0; left:0; right:0; height:4px;
+  background: linear-gradient(90deg, var(--blue), var(--purple), var(--orange));
+}
+
+/* TIME BOXES */
+.time-row {
+  display: grid;
+  grid-template-columns: 1fr 36px 1fr;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: 1.2rem;
+}
+.time-block { display: flex; flex-direction: column; gap: .35rem; }
+
+.time-label {
+  font-size: .62rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+.time-input {
+  background: linear-gradient(135deg, #f0f4ff, #f8f0ff);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 1.9rem; font-weight: 800;
+  font-family: 'Courier New', monospace;
+  padding: .65rem .4rem;
+  width: 100%; text-align: center;
+  outline: none;
+  transition: all .2s;
+  cursor: pointer;
+}
+body.dark .time-input { background: linear-gradient(135deg, #1e2a4a, #2a1e4a); }
+.time-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(37,99,235,.15); transform: scale(1.02); }
+
+.time-input.result {
+  background: linear-gradient(135deg, #dbeafe, #ede9fe);
+  border-color: var(--blue);
+  color: var(--blue);
+  cursor: default;
+  font-size: 2rem;
+}
+body.dark .time-input.result { background: linear-gradient(135deg, #1e3060, #2a1e5a); }
+
+.arrow-box {
+  display: flex; align-items: center; justify-content: center;
+  padding-top: 1.5rem;
+  font-size: 1.3rem;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 900;
+}
+
+/* DURATION CHIPS */
+.section {
+  border-top: 2px dashed var(--border);
+  padding-top: 1rem;
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-size: .62rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: .65rem;
+}
+.chips { display: flex; gap: .5rem; flex-wrap: wrap; }
+.chip {
+  background: linear-gradient(135deg, #f0f4ff, #f8f0ff);
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  padding: .42rem 1.1rem;
+  font-size: .8rem; font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .18s;
+}
+body.dark .chip { background: linear-gradient(135deg, #1e2a4a, #2a1e4a); }
+.chip:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-2px); }
+.chip.active {
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 3px 12px var(--shadow);
+  transform: translateY(-2px);
+}
+
+/* TOGGLES */
+.toggles-row { display: flex; gap: .8rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.toggle-item { display: flex; align-items: center; gap: .45rem; }
+.toggle-label { font-size: .74rem; font-weight: 600; color: var(--text); }
+
+.switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+.switch input { opacity:0; width:0; height:0; }
+.slider {
+  position: absolute; inset: 0;
+  background: #d1d5db; border-radius: 22px;
+  cursor: pointer; transition: .2s;
+}
+.slider:before {
+  content:''; position: absolute;
+  width: 16px; height: 16px; left: 3px; top: 3px;
+  background: #fff; border-radius: 50%;
+  transition: .2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+input:checked + .slider { background: linear-gradient(135deg, var(--blue), var(--purple)); }
+input:checked + .slider:before { transform: translateX(18px); }
+
+.warn-row {
+  display: flex; align-items: center; gap: .6rem;
+  font-size: .74rem; font-weight: 600; color: var(--text);
+}
+.warn-row input[type=range] { flex:1; accent-color: var(--purple); cursor: pointer; height: 4px; }
+.warn-val { min-width: 58px; color: var(--purple); font-weight: 700; font-size: .76rem; text-align: right; }
+
+/* COUNTDOWN */
+.countdown-box {
+  background: linear-gradient(135deg, #dbeafe, #ede9fe);
+  border-radius: 16px;
+  padding: 1.3rem 1.2rem;
+  text-align: center;
+  border: 2px solid rgba(37,99,235,.2);
+  position: relative;
+  overflow: hidden;
+}
+body.dark .countdown-box { background: linear-gradient(135deg, #1e3060, #2a1e5a); border-color: rgba(74,124,240,.3); }
+
+.countdown-box::before {
+  content: '';
+  position: absolute; top:0; left:0; right:0; height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--purple), var(--orange));
+}
+
+.cd-label {
+  font-size: .62rem; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: .5rem;
+  display: flex; align-items: center; justify-content: center; gap: .4rem;
+}
+
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--blue); display: inline-block;
+  animation: pulse 1.4s ease infinite;
+}
+.dot.warn { background: var(--orange); }
+.dot.done { background: var(--red); }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
+.cd-value {
+  font-size: 3rem; font-weight: 900;
+  font-family: 'Courier New', monospace;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  min-height: 3.5rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .3s;
+}
+.cd-value.warn {
+  background: linear-gradient(135deg, var(--orange), #f59e0b);
+  -webkit-background-clip: text; background-clip: text;
+}
+.cd-value.done {
+  background: linear-gradient(135deg, var(--red), #f97316);
+  -webkit-background-clip: text; background-clip: text;
+  font-size: 1.1rem !important;
+}
+
+/* PROGRESS BAR */
+.progress-wrap { margin-top: .9rem; }
+.progress-bg { height: 6px; background: rgba(37,99,235,.15); border-radius: 6px; overflow: hidden; }
+.progress-fill {
+  height: 100%; border-radius: 6px;
+  background: linear-gradient(90deg, var(--blue), var(--purple));
+  transition: width .5s ease;
+  width: 100%;
+}
+.progress-fill.warn { background: linear-gradient(90deg, var(--orange), #f59e0b); }
+.progress-fill.done { background: linear-gradient(90deg, var(--red), var(--orange)); width: 100% !important; }
+
+/* FOOTER */
+.footer-note {
+  margin-top: 1.3rem;
+  color: var(--muted); font-size: .68rem; font-weight: 500;
+  text-align: center; letter-spacing: .04em;
+}
+
+/* FLASH */
+#flash { position:fixed; inset:0; pointer-events:none; opacity:0; background:rgba(249,115,22,.25); z-index:999; }
+@keyframes blink { 0%,100%{opacity:0} 50%{opacity:1} }
+body.flashing #flash { animation: blink .5s ease-in-out infinite; }
+
+/* RTL */
+html[dir=rtl] .time-row { direction: rtl; }
+html[dir=rtl] .arrow-box { transform: scaleX(-1); }
+html[dir=rtl] .warn-row { flex-direction: row-reverse; }
+html[dir=rtl] .warn-val { text-align: left; }
+html[dir=rtl] .toggle-item { flex-direction: row-reverse; }
+html[dir=rtl] .chips { flex-direction: row-reverse; }
+</style>
+</head>
+<body>
+<div id="flash"></div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-emoji">⏱</div>
+  <div class="splash-name">PAUSE ☕</div>
+  <div class="splash-sub">Calculateur de pause</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+
+<!-- PROFILE BAR -->
+<div class="profile-bar">
+  <span class="profile-greeting" id="greetTxt">👋 Bonjour</span>
+  <span class="profile-name-display" id="nameDisplay" onclick="startEdit()">Said</span>
+  <input class="profile-name-input" id="nameInput" style="display:none"
+    onblur="saveName()" onkeydown="if(event.key==='Enter')saveName()">
+  <button class="profile-edit-btn" onclick="startEdit()">✏️</button>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="btn active" onclick="setLang('fr',this)">🇫🇷 FR</button>
+  <button class="btn" onclick="setLang('it',this)">🇮🇹 IT</button>
+  <button class="btn" onclick="setLang('ar',this)">🇸🇦 AR</button>
+  <div class="sep"></div>
+  <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Sombre</button>
+</div>
+
+<!-- HEADER -->
+<div class="header-area">
+  <div class="header-badge" id="badge">☕ Calculateur de Pause</div>
+  <h1><span id="h1a">À QUELLE</span> <span id="h1b">HEURE ?</span></h1>
+  <p class="subtitle" id="subtitle">entrez l'heure de départ — on calcule le retour</p>
+</div>
+
+<!-- CARD -->
+<div class="card">
+  <div class="card-stripe"></div>
+
+  <!-- TIMES -->
+  <div class="time-row">
+    <div class="time-block">
+      <div class="time-label" id="lStart">🚶 Je pars à</div>
+      <input type="time" class="time-input" id="startTime">
+    </div>
+    <div class="arrow-box">→</div>
+    <div class="time-block">
+      <div class="time-label" id="lEnd">🏢 Je reviens à</div>
+      <input type="time" class="time-input result" id="endTime" readonly>
+    </div>
+  </div>
+
+  <!-- DURATION -->
+  <div class="section">
+    <div class="section-title" id="lDur">⏳ Durée de la pause</div>
+    <div class="chips">
+      <div class="chip" onclick="setDur(15,this)">15 min</div>
+      <div class="chip active" onclick="setDur(30,this)">30 min</div>
+      <div class="chip" onclick="setDur(45,this)">45 min</div>
+      <div class="chip" onclick="setDur(60,this)">1 H</div>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="section">
+    <div class="section-title" id="lAlerts">🔔 Alertes</div>
+    <div class="toggles-row">
+      <div class="toggle-item">
+        <label class="switch"><input type="checkbox" id="tSound" checked><span class="slider"></span></label>
+        <span class="toggle-label" id="lSound">🔔 Son</span>
+      </div>
+      <div class="toggle-item">
+        <label class="switch"><input type="checkbox" id="tVibrate" checked><span class="slider"></span></label>
+        <span class="toggle-label" id="lVibrate">📳 Vibration</span>
+      </div>
+      <div class="toggle-item">
+        <label class="switch"><input type="checkbox" id="tFlash" checked><span class="slider"></span></label>
+        <span class="toggle-label" id="lFlash">💡 Flash</span>
+      </div>
+    </div>
+    <div class="warn-row">
+      <span id="lWarnPre">⚡ Alerte à</span>
+      <input type="range" id="warnRange" min="1" max="10" step="0.5" value="2.5" oninput="updateWarnLabel()">
+      <span class="warn-val" id="warnVal">2,5 min</span>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div class="countdown-box">
+    <div class="cd-label">
+      <span class="dot" id="dot"></span>
+      <span id="lRemain">temps restant</span>
+    </div>
+    <div class="cd-value" id="cdVal">--:--</div>
+    <div class="progress-wrap">
+      <div class="progress-bg">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="footer-note" id="footer">💼 pour ne plus jamais être en retard</p>
+
+<script>
+const T = {
+  fr:{
+    badge:'☕ Calculateur de Pause', h1a:'À QUELLE', h1b:'HEURE ?',
+    subtitle:"entrez l'heure de départ — on calcule le retour",
+    lStart:'🚶 Je pars à', lEnd:'🏢 Je reviens à',
+    lDur:'⏳ Durée de la pause',
+    lAlerts:'🔔 Alertes', lSound:'🔔 Son', lVibrate:'📳 Vibration', lFlash:'💡 Flash',
+    lWarnPre:'⚡ Alerte à', lRemain:'temps restant',
+    expired:'⛔ RETOURNEZ AU TRAVAIL !', footer:'💼 pour ne plus jamais être en retard',
+    light:'🌙 Sombre', dark:'☀️ Clair', warnSuffix:'min'
+  },
+  it:{
+    badge:'☕ Calcolatore Pausa', h1a:'A CHE', h1b:'ORA ?',
+    subtitle:"inserisci l'orario di uscita — calcoliamo il ritorno",
+    lStart:'🚶 Esco alle', lEnd:'🏢 Rientro alle',
+    lDur:'⏳ Durata della pausa',
+    lAlerts:'🔔 Avvisi', lSound:'🔔 Suono', lVibrate:'📳 Vibrazione', lFlash:'💡 Flash',
+    lWarnPre:'⚡ Avviso a', lRemain:'tempo rimasto',
+    expired:'⛔ TORNA AL LAVORO !', footer:'💼 per non fare mai tardi',
+    light:'🌙 Scuro', dark:'☀️ Chiaro', warnSuffix:'min'
+  },
+  ar:{
+    badge:'☕ حاسبة استراحة العمل', h1a:'متى', h1b:'أعود ؟',
+    subtitle:'أدخل وقت المغادرة — سنحسب وقت العودة',
+    lStart:'🚶 أغادر الساعة', lEnd:'🏢 أعود الساعة',
+    lDur:'⏳ مدة الاستراحة',
+    lAlerts:'🔔 التنبيهات', lSound:'🔔 صوت', lVibrate:'📳 اهتزاز', lFlash:'💡 وميض',
+    lWarnPre:'⚡ تنبيه قبل', lRemain:'الوقت المتبقي',
+    expired:'⛔ عُد إلى العمل الآن !', footer:'💼 لن تتأخر بعد اليوم',
+    light:'🌙 داكن', dark:'☀️ فاتح', warnSuffix:'دقيقة'
+  }
+};
+
+let lang='fr', isDark=false, DUR=30;
+let interval=null, endMin=null, totalSec=null, warnFired=false, expiredFired=false;
+
+function $(id){ return document.getElementById(id); }
+
+function setLang(l,btn){
+  lang=l;
+  document.querySelectorAll('.topbar .btn').forEach(b=>{
+    if(['🇫🇷 FR','🇮🇹 IT','🇸🇦 AR'].includes(b.textContent.trim())) b.classList.remove('active');
+  });
+  btn.classList.add('active');
+  document.documentElement.setAttribute('lang',l);
+  document.documentElement.setAttribute('dir',l==='ar'?'rtl':'ltr');
+  const t=T[l];
+  $('badge').textContent=t.badge; $('h1a').textContent=t.h1a; $('h1b').textContent=t.h1b;
+  $('subtitle').textContent=t.subtitle; $('lStart').textContent=t.lStart; $('lEnd').textContent=t.lEnd;
+  $('lDur').textContent=t.lDur; $('lAlerts').textContent=t.lAlerts;
+  $('lSound').textContent=t.lSound; $('lVibrate').textContent=t.lVibrate; $('lFlash').textContent=t.lFlash;
+  $('lWarnPre').textContent=t.lWarnPre; $('lRemain').textContent=t.lRemain;
+  $('footer').textContent=t.footer;
+  $('themeBtn').textContent=isDark?t.dark:t.light;
+  updateWarnLabel();
+}
+
+function toggleTheme(){
+  isDark=!isDark;
+  document.body.classList.toggle('dark',isDark);
+  $('themeBtn').textContent=isDark?T[lang].dark:T[lang].light;
+}
+
+function setDur(min,el){
+  DUR=min;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  warnFired=false; expiredFired=false;
+  calculate();
+}
+
+function updateWarnLabel(){
+  const v=parseFloat($('warnRange').value);
+  $('warnVal').textContent=v.toString().replace('.',',')+' '+T[lang].warnSuffix;
+}
+function getWarnSec(){ return parseFloat($('warnRange').value)*60; }
+
+// AUDIO
+let actx=null;
+function getCtx(){ if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)(); return actx; }
+function tone(freq,delay,dur,vol){
+  try{
+    const ctx=getCtx(),o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type='sine';
+    o.frequency.setValueAtTime(freq,ctx.currentTime+delay);
+    g.gain.setValueAtTime(vol,ctx.currentTime+delay);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+delay+dur);
+    o.start(ctx.currentTime+delay); o.stop(ctx.currentTime+delay+dur+.05);
+  }catch(e){}
+}
+function playWarn(){ tone(660,0,.12,.35); tone(880,.2,.12,.35); tone(1100,.4,.18,.4); }
+function playExpired(){ for(let i=0;i<5;i++){ tone(1046,i*.28,.15,.45); tone(784,i*.28+.18,.1,.3); } }
+
+// VIBRATE
+function vibrate(pat){ if($('tVibrate').checked&&navigator.vibrate) navigator.vibrate(pat); }
+
+// FLASH
+let flashTimer=null;
+function startFlash(ms){
+  if(!$('tFlash').checked) return;
+  document.body.classList.add('flashing');
+  if(flashTimer) clearTimeout(flashTimer);
+  flashTimer=setTimeout(stopFlash,ms||5000);
+}
+function stopFlash(){ document.body.classList.remove('flashing'); }
+
+// CALCULATE
+function nowStr(){
+  const n=new Date();
+  return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+}
+
+function calculate(){
+  stopFlash(); warnFired=false; expiredFired=false;
+  const v=$('startTime').value; if(!v) return;
+  const [h,m]=v.split(':').map(Number);
+  const total=h*60+m+DUR;
+  endMin=total%(24*60);
+  totalSec=DUR*60;
+  $('endTime').value=String(Math.floor(endMin/60)).padStart(2,'0')+':'+String(endMin%60).padStart(2,'0');
+  startCountdown();
+}
+
+function startCountdown(){
+  if(interval) clearInterval(interval);
+  function tick(){
+    const n=new Date();
+    const nowSec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+    const diff=endMin*60-nowSec;
+    const el=$('cdVal'), dot=$('dot'), pf=$('progressFill');
+    const wSec=getWarnSec();
+
+    if(diff<=0){
+      el.textContent=T[lang].expired;
+      el.className='cd-value done'; dot.className='dot done'; pf.className='progress-fill done';
+      if(!expiredFired){
+        expiredFired=true;
+        if($('tSound').checked) playExpired();
+        vibrate([300,100,300,100,600]);
+        startFlash(12000);
+      }
+      clearInterval(interval); return;
+    }
+
+    if(diff<=wSec&&!warnFired){
+      warnFired=true;
+      if($('tSound').checked) playWarn();
+      vibrate([200,80,200,80,200]);
+      startFlash(5000);
+    }
+
+    const mm=String(Math.floor(diff/60)).padStart(2,'0');
+    const ss=String(diff%60).padStart(2,'0');
+    el.textContent=mm+':'+ss;
+    el.style.fontSize='';
+
+    // progress bar
+    const pct=Math.max(0,Math.min(100,(diff/totalSec)*100));
+    pf.style.width=pct+'%';
+
+    if(diff<=wSec){
+      el.className='cd-value warn'; dot.className='dot warn'; pf.className='progress-fill warn';
+    } else {
+      el.className='cd-value'; dot.className='dot'; pf.className='progress-fill';
+    }
+  }
+  tick();
+  interval=setInterval(tick,1000);
+}
+
+
+// ── PROFILE ──
+function startEdit() {
+  var d=$('nameDisplay'), i=$('nameInput');
+  i.value=d.textContent;
+  d.style.display='none'; i.style.display='inline';
+  i.focus(); i.select();
+}
+function saveName() {
+  var val=$('nameInput').value.trim()||'Mon Prénom';
+  $('nameDisplay').textContent=val;
+  $('nameInput').style.display='none';
+  $('nameDisplay').style.display='inline';
+  try{ localStorage.setItem('pauseName',val); }catch(e){}
+}
+function updateGreeting(){
+  var h=new Date().getHours();
+  $('greetTxt').textContent = h<12?'👋 Bonjour':h<18?'☀️ Bonjour':'🌙 Bonsoir';
+}
+try{ var n=localStorage.getItem('pauseName'); if(n) $('nameDisplay').textContent=n; }catch(e){}
+updateGreeting();
+setInterval(updateGreeting,60000);
+
+// SPLASH hide
+setTimeout(function(){
+  var s=document.getElementById('splash');
+  if(s) s.classList.add('gone');
+},1600);
+
+// INIT
+$('startTime').value=nowStr();
+calculate();
+$('startTime').addEventListener('change',calculate);
+updateWarnLabel();
+document.addEventListener('click',()=>{ try{ getCtx().resume(); }catch(e){} },{once:true});
+</script>
+</body>
+</html>
